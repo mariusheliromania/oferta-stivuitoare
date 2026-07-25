@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cerere Ofertă Stivuitor — Fișă Tehnică</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+  :root{
+    --bg:#EAE7DF;
+    --surface:#FBFAF7;
+    --ink:#1B1B1A;
+    --ink-soft:#5B564C;
+    --steel:#2F4A63;
+    --steel-dark:#20344A;
+    --hazard:#F5A800;
+    --hazard-dark:#C98600;
+    --line:#C9C4B6;
+    --plate:#8B8478;
+    --good:#2F6B3E;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    line-height:1.5;
+    padding-bottom:80px;
+  }
+  .display{
+    font-family:"Arial Narrow","Haettenschweiler",Impact,"Segoe UI",sans-serif;
+    text-transform:uppercase;
+    letter-spacing:0.04em;
+    font-weight:800;
+  }
+  .mono{
+    font-family:"Courier New",ui-monospace,monospace;
+  }
+
+  /* ---- Nameplate header ---- */
+  .nameplate-wrap{
+    background:var(--steel-dark);
+    padding:28px 16px 34px;
+    position:relative;
+  }
+  .nameplate{
+    max-width:760px;
+    margin:0 auto;
+    background:linear-gradient(180deg,#39536D,#2C4460);
+    border:2px solid #4A6480;
+    border-radius:4px;
+    padding:22px 24px 20px;
+    position:relative;
+    box-shadow:0 6px 18px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.08);
+  }
+  .rivet{
+    position:absolute;
+    width:9px;height:9px;
+    border-radius:50%;
+    background:radial-gradient(circle at 35% 30%, #D8D2C4, #8B8478 60%, #55503f 100%);
+    box-shadow:0 1px 2px rgba(0,0,0,0.6);
+  }
+  .rivet.tl{top:8px;left:8px;} .rivet.tr{top:8px;right:8px;}
+  .rivet.bl{bottom:8px;left:8px;} .rivet.br{bottom:8px;right:8px;}
+  .nameplate .eyebrow{
+    color:var(--hazard);
+    font-size:11px;
+    letter-spacing:0.18em;
+    font-weight:700;
+    margin-bottom:6px;
+  }
+  .nameplate h1{
+    color:#F4F1E8;
+    margin:0 0 8px;
+    font-size:clamp(22px,5vw,32px);
+    letter-spacing:0.02em;
+  }
+  .nameplate p{
+    color:#C7D2DC;
+    margin:0;
+    font-size:14px;
+    max-width:52ch;
+  }
+  .plate-meta{
+    display:flex;
+    gap:18px;
+    margin-top:14px;
+    flex-wrap:wrap;
+  }
+  .plate-meta span{
+    font-family:"Courier New",monospace;
+    font-size:11px;
+    color:#9FB3C6;
+    border:1px solid #4A6480;
+    padding:3px 8px;
+    border-radius:2px;
+  }
+
+  /* ---- Layout ---- */
+  .container{max-width:760px;margin:0 auto;padding:0 16px;}
+  .progress-bar{
+    max-width:760px;
+    margin:-14px auto 0;
+    padding:0 16px;
+    position:relative;
+    z-index:2;
+  }
+  .progress-track{
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:4px;
+    display:flex;
+    overflow-x:auto;
+    box-shadow:0 3px 10px rgba(0,0,0,0.12);
+  }
+  .progress-track a{
+    flex:1 0 auto;
+    text-align:center;
+    padding:10px 6px;
+    font-size:10.5px;
+    font-weight:700;
+    text-transform:uppercase;
+    letter-spacing:0.03em;
+    color:var(--ink-soft);
+    text-decoration:none;
+    border-right:1px solid var(--line);
+    white-space:nowrap;
+  }
+  .progress-track a:last-child{border-right:none;}
+  .progress-track a .num{
+    display:block;
+    color:var(--hazard-dark);
+    font-family:"Courier New",monospace;
+    font-size:11px;
+  }
+
+  form{margin-top:22px;}
+  .section{
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:6px;
+    margin-bottom:18px;
+    scroll-margin-top:70px;
+    overflow:hidden;
+  }
+  .section-head{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:16px 18px;
+    background:linear-gradient(180deg,#F2EFE8,#E9E5DA);
+    border-bottom:1px solid var(--line);
+  }
+  .section-tag{
+    background:var(--hazard);
+    color:#241a00;
+    font-family:"Courier New",monospace;
+    font-weight:700;
+    font-size:12px;
+    padding:4px 8px;
+    border-radius:3px;
+    flex-shrink:0;
+  }
+  .section-head h2{
+    margin:0;
+    font-size:16px;
+    letter-spacing:0.01em;
+  }
+  .section-head .sub{
+    display:block;
+    font-size:12px;
+    font-weight:400;
+    color:var(--ink-soft);
+    text-transform:none;
+    letter-spacing:normal;
+    margin-top:2px;
+  }
+  .section-body{padding:18px;}
+
+  .field{margin-bottom:16px;}
+  .field label.f-label{
+    display:block;
+    font-size:13px;
+    font-weight:700;
+    margin-bottom:6px;
+    color:var(--ink);
+  }
+  .field .hint{
+    display:block;
+    font-size:11.5px;
+    color:var(--ink-soft);
+    margin-top:4px;
+  }
+  input[type=text], input[type=email], input[type=tel], input[type=number], select, textarea{
+    width:100%;
+    padding:10px 11px;
+    border:1px solid var(--line);
+    border-radius:4px;
+    background:#fff;
+    font-size:14.5px;
+    color:var(--ink);
+    font-family:inherit;
+  }
+  input:focus, select:focus, textarea:focus{
+    outline:2px solid var(--steel);
+    outline-offset:1px;
+    border-color:var(--steel);
+  }
+  textarea{resize:vertical;min-height:80px;}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  @media (max-width:520px){.row2{grid-template-columns:1fr;}}
+
+  .choice-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;}
+  .choice{
+    border:1px solid var(--line);
+    border-radius:4px;
+    padding:9px 10px;
+    display:flex;
+    align-items:flex-start;
+    gap:8px;
+    font-size:13.5px;
+    cursor:pointer;
+    background:#fff;
+  }
+  .choice:has(input:checked){
+    border-color:var(--steel);
+    background:#EEF3F7;
+  }
+  .choice input{margin-top:3px;flex-shrink:0;}
+
+  .radio-row{display:flex;gap:10px;flex-wrap:wrap;}
+  .radio-row label{
+    display:flex;align-items:center;gap:6px;
+    border:1px solid var(--line);
+    padding:8px 12px;
+    border-radius:4px;
+    font-size:13.5px;
+    cursor:pointer;
+    background:#fff;
+  }
+  .radio-row label:has(input:checked){border-color:var(--steel);background:#EEF3F7;}
+
+  .required-mark{color:var(--hazard-dark);}
+
+  /* Sticky submit bar */
+  .submit-bar{
+    position:sticky;
+    bottom:0;
+    background:var(--surface);
+    border-top:2px solid var(--steel);
+    padding:14px 16px;
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+    justify-content:center;
+    box-shadow:0 -4px 14px rgba(0,0,0,0.1);
+  }
+  .btn{
+    border:none;
+    border-radius:4px;
+    padding:13px 20px;
+    font-size:14px;
+    font-weight:700;
+    cursor:pointer;
+    text-transform:uppercase;
+    letter-spacing:0.03em;
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  .btn-primary{background:var(--hazard);color:#241a00;}
+  .btn-primary:hover{background:var(--hazard-dark);}
+  .btn-secondary{background:var(--steel);color:#fff;}
+  .btn-secondary:hover{background:var(--steel-dark);}
+
+  .status-msg{
+    max-width:760px;margin:10px auto 0;padding:0 16px;
+    font-size:13px;color:var(--good);text-align:center;
+    display:none;
+  }
+  .status-msg.show{display:block;}
+
+  .footer-note{
+    max-width:760px;margin:18px auto 0;padding:0 16px 10px;
+    font-size:11.5px;color:var(--ink-soft);text-align:center;
+  }
+</style>
+</head>
+<body>
+
+<div class="nameplate-wrap">
+  <div class="nameplate">
+    <span class="rivet tl"></span><span class="rivet tr"></span>
+    <span class="rivet bl"></span><span class="rivet br"></span>
+    <div class="eyebrow display">Fișă Tehnică · Cerere Ofertă</div>
+    <h1 class="display">Stivuitor pentru aplicația ta</h1>
+    <p>Completează datele tehnice de mai jos ca să primești o ofertă corectă din prima — fără tur-retur de emailuri. Durează 4-5 minute.</p>
+    <div class="plate-meta">
+      <span>MODEL: TOATE TIPURILE</span>
+      <span>CAP: 1.0 – 25 T</span>
+      <span>ELECTRIC / DIESEL / LPG</span>
+    </div>
+  </div>
+</div>
+
+<div class="progress-bar">
+  <div class="progress-track">
+    <a href="#s1"><span class="num">01</span>Contact</a>
+    <a href="#s2"><span class="num">02</span>Echipament</a>
+    <a href="#s3"><span class="num">03</span>Aplicație</a>
+    <a href="#s4"><span class="num">04</span>Specificații</a>
+    <a href="#s5"><span class="num">05</span>Utilizare</a>
+    <a href="#s6"><span class="num">06</span>Buget</a>
+    <a href="#s7"><span class="num">07</span>Observații</a>
+  </div>
+</div>
+
+<div class="container">
+<form id="offerForm">
+
+  <!-- SECTION 1 -->
+  <div class="section" id="s1">
+    <div class="section-head">
+      <span class="section-tag mono">01/07</span>
+      <div><h2>Date de contact</h2><span class="sub">Ca să te putem contacta cu oferta</span></div>
+    </div>
+    <div class="section-body">
+      <div class="row2">
+        <div class="field">
+          <label class="f-label">Nume companie <span class="required-mark">*</span></label>
+          <input type="text" name="companie" required>
+        </div>
+        <div class="field">
+          <label class="f-label">Persoană de contact <span class="required-mark">*</span></label>
+          <input type="text" name="persoana" required>
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label class="f-label">Funcție</label>
+          <input type="text" name="functie" placeholder="ex. Șef depozit, Manager operațional">
+        </div>
+        <div class="field">
+          <label class="f-label">Telefon <span class="required-mark">*</span></label>
+          <input type="tel" name="telefon" required placeholder="07xx xxx xxx">
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label class="f-label">Email</label>
+          <input type="email" name="email">
+        </div>
+        <div class="field">
+          <label class="f-label">Județ / Localitate <span class="required-mark">*</span></label>
+          <input type="text" name="localitate" required>
+        </div>
+      </div>
+      <div class="field">
+        <label class="f-label">Adresă exactă utilizare echipament (dacă diferă)</label>
+        <input type="text" name="adresa_utilizare">
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 2 -->
+  <div class="section" id="s2">
+    <div class="section-head">
+      <span class="section-tag mono">02/07</span>
+      <div><h2>Tip echipament dorit</h2><span class="sub">Ce cauți, în linii mari</span></div>
+    </div>
+    <div class="section-body">
+      <div class="field">
+        <label class="f-label">Tip stivuitor (poți bifa mai multe dacă ești în etapa de comparare) <span class="required-mark">*</span></label>
+        <div class="choice-grid">
+          <label class="choice"><input type="checkbox" name="tip_echipament" value="Motostivuitor">Motostivuitor</label>
+          <label class="choice"><input type="checkbox" name="tip_echipament" value="Stivuitor electric">Stivuitor electric</label>
+          <label class="choice"><input type="checkbox" name="tip_echipament" value="Transpalet cu catarg">Transpalet cu catarg</label>
+          <label class="choice"><input type="checkbox" name="tip_echipament" value="Transpalet fără catarg">Transpalet fără catarg</label>
+          <label class="choice"><input type="checkbox" name="tip_echipament" value="Reachtruck">Reachtruck</label>
+          <label class="choice"><input type="checkbox" name="tip_echipament" value="Transpalet cu suport operator">Transpalet cu suport operator</label>
+          <label class="choice"><input type="checkbox" name="tip_echipament" value="Nu știu, recomandați">Nu știu — recomandați voi</label>
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label class="f-label">Cantitate necesară</label>
+          <input type="number" name="cantitate" min="1" value="1">
+        </div>
+      </div>
+      <div class="field">
+        <label class="f-label">Termen de achiziție dorit</label>
+        <select name="termen_achizitie">
+          <option value="">Alege...</option>
+          <option>Urgent — sub 2 săptămâni</option>
+          <option>În aproximativ 1 lună</option>
+          <option>În 1-3 luni</option>
+          <option>Doar mă informez momentan</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 3 -->
+  <div class="section" id="s3">
+    <div class="section-head">
+      <span class="section-tag mono">03/07</span>
+      <div><h2>Aplicație și mediu de operare</h2><span class="sub">Unde și în ce condiții va lucra</span></div>
+    </div>
+    <div class="section-body">
+      <div class="field">
+        <label class="f-label">Domeniu de utilizare</label>
+        <select name="domeniu_utilizare">
+          <option value="">Alege...</option>
+          <option>Logistică / Depozitare</option>
+          <option>Producție industrială</option>
+          <option>Retail / Distribuție</option>
+          <option>Construcții</option>
+          <option>Agricultură</option>
+          <option>Depozit frigorific / cold storage</option>
+          <option>Port / Terminal</option>
+          <option>Altul</option>
+        </select>
+      </div>
+      <div class="field">
+        <label class="f-label">Mediu de operare</label>
+        <div class="radio-row">
+          <label><input type="radio" name="mediu_operare" value="Interior">Interior</label>
+          <label><input type="radio" name="mediu_operare" value="Exterior">Exterior</label>
+          <label><input type="radio" name="mediu_operare" value="Mixt">Mixt (interior + exterior)</label>
+        </div>
+      </div>
+      <div class="field">
+        <label class="f-label">Tip pardoseală / teren</label>
+        <select name="tip_pardoseala">
+          <option value="">Alege...</option>
+          <option>Beton neted / industrial</option>
+          <option>Asfalt</option>
+          <option>Pavaj / pietriș</option>
+          <option>Teren denivelat / neamenajat</option>
+        </select>
+      </div>
+      <div class="field">
+        <label class="f-label">Condiții speciale (bifează tot ce se aplică)</label>
+        <div class="choice-grid">
+          <label class="choice"><input type="checkbox" name="conditii_speciale" value="Cameră frig/congelare">Cameră frig / congelare</label>
+          <label class="choice"><input type="checkbox" name="conditii_speciale" value="Zonă ATEX/explozivă">Zonă ATEX / explozivă</label>
+          <label class="choice"><input type="checkbox" name="conditii_speciale" value="Praf excesiv">Praf excesiv</label>
+          <label class="choice"><input type="checkbox" name="conditii_speciale" value="Umiditate ridicată">Umiditate ridicată</label>
+          <label class="choice"><input type="checkbox" name="conditii_speciale" value="Fără condiții speciale">Fără condiții speciale</label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 4 -->
+  <div class="section" id="s4">
+    <div class="section-head">
+      <span class="section-tag mono">04/07</span>
+      <div><h2>Specificații tehnice</h2><span class="sub">Datele care determină modelul exact</span></div>
+    </div>
+    <div class="section-body">
+      <div class="row2">
+        <div class="field">
+          <label class="f-label">Capacitate de ridicare necesară (kg)</label>
+          <input type="number" name="capacitate_kg" placeholder="ex. 2000">
+        </div>
+        <div class="field">
+          <label class="f-label">Înălțime de ridicare necesară (cm)</label>
+          <input type="number" name="inaltime_ridicare_cm" placeholder="ex. 450">
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label class="f-label">Lățime culoar disponibil (cm)</label>
+          <input type="number" name="latime_culoar_cm" placeholder="ex. 280">
+          <span class="hint">Esențial pentru a alege între counterbalance și reach truck</span>
+        </div>
+        <div class="field">
+          <label class="f-label">Înălțime liberă uși / hală (cm)</label>
+          <input type="number" name="inaltime_libera_cm" placeholder="ex. 320">
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label class="f-label">Tip anvelope preferat</label>
+          <select name="tip_anvelope">
+            <option value="">Nu știu / recomandați</option>
+            <option>Pline (solid)</option>
+            <option>Pneumatice</option>
+            <option>Poliuretan</option>
+            <option>Nemarking (albe)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label class="f-label">Sursă de energie preferată</label>
+          <select name="sursa_energie">
+            <option value="">Nu știu / recomandați</option>
+            <option>Electric — baterie Li-ion</option>
+            <option>Electric — baterie plumb-acid</option>
+            <option>Diesel</option>
+            <option>LPG / GPL</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label class="f-label">Atașamente necesare</label>
+        <div class="choice-grid">
+          <label class="choice"><input type="checkbox" name="atasamente" value="Furcă standard">Furcă standard</label>
+          <label class="choice"><input type="checkbox" name="atasamente" value="Clește/side-shifter">Clește / side-shifter</label>
+          <label class="choice"><input type="checkbox" name="atasamente" value="Rotator">Rotator</label>
+          <label class="choice"><input type="checkbox" name="atasamente" value="Poziționator furci">Poziționator furci</label>
+          <label class="choice"><input type="checkbox" name="atasamente" value="Translație furci">Translație furci</label>
+          <label class="choice"><input type="checkbox" name="atasamente" value="Braț tip crane/boom">Braț tip crane / boom</label>
+          <label class="choice"><input type="checkbox" name="atasamente" value="Niciunul">Niciunul</label>
+        </div>
+        <input type="text" name="atasamente_alte" placeholder="Alt atașament (specifică)" style="margin-top:8px;">
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 5 -->
+  <div class="section" id="s5">
+    <div class="section-head">
+      <span class="section-tag mono">05/07</span>
+      <div><h2>Utilizare operațională</h2><span class="sub">Cât și cum se folosește zilnic</span></div>
+    </div>
+    <div class="section-body">
+      <div class="row2">
+        <div class="field">
+          <label class="f-label">Ore de funcționare pe zi</label>
+          <select name="ore_functionare">
+            <option value="">Alege...</option>
+            <option>Sub 4 ore</option>
+            <option>4 - 8 ore (1 schimb)</option>
+            <option>8 - 16 ore (2 schimburi)</option>
+            <option>16 - 24 ore (3 schimburi)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label class="f-label">Zile lucrătoare / săptămână</label>
+          <input type="number" name="zile_lucratoare" min="1" max="7" placeholder="ex. 5">
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label class="f-label">Tip marfă manipulată</label>
+          <select name="tip_marfa">
+            <option value="">Alege...</option>
+            <option>Paleți standard</option>
+            <option>Big bags</option>
+            <option>Role / suluri</option>
+            <option>Containere</option>
+            <option>Materiale de construcții</option>
+            <option>Altul</option>
+          </select>
+        </div>
+        <div class="field">
+          <label class="f-label">Greutate medie a sarcinii (kg)</label>
+          <input type="number" name="greutate_medie" placeholder="ex. 800">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 6 -->
+  <div class="section" id="s6">
+    <div class="section-head">
+      <span class="section-tag mono">06/07</span>
+      <div><h2>Context financiar</h2><span class="sub">Ca să propunem varianta potrivită bugetului</span></div>
+    </div>
+    <div class="section-body">
+      <div class="row2">
+        <div class="field">
+          <label class="f-label">Buget estimativ</label>
+          <select name="buget">
+            <option value="">Preferă să nu specifice / nu știe</option>
+            <option>Sub 5.000 EUR</option>
+            <option>5.000 - 10.000 EUR</option>
+            <option>10.000 - 15.000 EUR</option>
+            <option>15.000 - 20.000 EUR</option>
+            <option>20.000 - 25.000 EUR</option>
+            <option>25.000 - 30.000 EUR</option>
+            <option>30.000 - 35.000 EUR</option>
+            <option>Peste 35.000 EUR</option>
+          </select>
+        </div>
+        <div class="field">
+          <label class="f-label">Modalitate preferată</label>
+          <select name="modalitate_achizitie">
+            <option value="">Alege...</option>
+            <option>Achiziție directă</option>
+            <option>Leasing</option>
+            <option>Închiriere</option>
+            <option>Nu am decis încă</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label class="f-label">Transportul echipamentului</label>
+        <div class="radio-row">
+          <label><input type="radio" name="transport" value="Cu transport">Cu transport</label>
+          <label><input type="radio" name="transport" value="Fără transport">Fără transport</label>
+          <label><input type="radio" name="transport" value="Nu știu">Nu știu încă</label>
+        </div>
+      </div>
+      <div class="field">
+        <label class="f-label">Aveți echipament actual de înlocuit?</label>
+        <div class="radio-row">
+          <label><input type="radio" name="echipament_actual" value="Da">Da</label>
+          <label><input type="radio" name="echipament_actual" value="Nu">Nu</label>
+        </div>
+        <input type="text" name="echipament_actual_detalii" placeholder="Dacă da — marcă / model actual" style="margin-top:8px;">
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 7 -->
+  <div class="section" id="s7">
+    <div class="section-head">
+      <span class="section-tag mono">07/07</span>
+      <div><h2>Observații</h2><span class="sub">Orice detaliu care ne ajută să nimerim oferta din prima</span></div>
+    </div>
+    <div class="section-body">
+      <div class="field">
+        <label class="f-label">Observații suplimentare</label>
+        <textarea name="observatii" placeholder="ex. avem rampă de acces, nevoie de instruire operator, etc."></textarea>
+      </div>
+      <div class="field">
+        <label class="f-label">Poze mediu de lucru / alte poze relevante</label>
+        <input type="file" name="poze" id="pozeInput" accept="image/*" multiple>
+        <span class="hint">Poze cu spațiul de depozitare, culoarele, rampa, echipamentul actual etc. — se atașează automat la finalul PDF-ului.</span>
+      </div>
+    </div>
+  </div>
+
+</form>
+</div>
+
+<div class="submit-bar">
+  <button type="button" class="btn btn-primary" id="btnPdf">⬇ Descarcă PDF cerere</button>
+  <button type="button" class="btn btn-secondary" id="btnWa">Trimite pe WhatsApp</button>
+</div>
+<div class="status-msg" id="statusMsg">PDF generat — verifică descărcările telefonului/browserului.</div>
+<div class="footer-note">Datele completate sunt folosite exclusiv pentru pregătirea ofertei tehnice și comerciale.</div>
+
+<script>
+// !!! ÎNLOCUIEȘTE cu numărul tău WhatsApp, format internațional fără + sau spații (ex: 40712345678)
+const WHATSAPP_NUMBER = "40735533046";
+
+function collectData(){
+  const form = document.getElementById('offerForm');
+  const fd = new FormData(form);
+  const data = {};
+  for (const [key, value] of fd.entries()){
+    if (data[key]){
+      if (Array.isArray(data[key])) data[key].push(value);
+      else data[key] = [data[key], value];
+    } else {
+      data[key] = value;
+    }
+  }
+  return data;
+}
+
+function toLines(data){
+  const val = v => Array.isArray(v) ? v.join(', ') : (v || '—');
+  return [
+    ['SECȚIUNEA 01 — CONTACT'],
+    ['Companie', val(data.companie)],
+    ['Persoană contact', val(data.persoana)],
+    ['Funcție', val(data.functie)],
+    ['Telefon', val(data.telefon)],
+    ['Email', val(data.email)],
+    ['Localitate', val(data.localitate)],
+    ['Adresă utilizare', val(data.adresa_utilizare)],
+    ['SECȚIUNEA 02 — ECHIPAMENT DORIT'],
+    ['Tip echipament', val(data.tip_echipament)],
+    ['Cantitate', val(data.cantitate)],
+    ['Termen achiziție', val(data.termen_achizitie)],
+    ['SECȚIUNEA 03 — APLICAȚIE ȘI MEDIU'],
+    ['Domeniu utilizare', val(data.domeniu_utilizare)],
+    ['Mediu operare', val(data.mediu_operare)],
+    ['Tip pardoseală', val(data.tip_pardoseala)],
+    ['Condiții speciale', val(data.conditii_speciale)],
+    ['SECȚIUNEA 04 — SPECIFICAȚII TEHNICE'],
+    ['Capacitate (kg)', val(data.capacitate_kg)],
+    ['Înălțime ridicare (cm)', val(data.inaltime_ridicare_cm)],
+    ['Lățime culoar (cm)', val(data.latime_culoar_cm)],
+    ['Înălțime liberă (cm)', val(data.inaltime_libera_cm)],
+    ['Tip anvelope', val(data.tip_anvelope)],
+    ['Sursă energie', val(data.sursa_energie)],
+    ['Atașamente', val(data.atasamente)],
+    ['Alte atașamente', val(data.atasamente_alte)],
+    ['SECȚIUNEA 05 — UTILIZARE OPERAȚIONALĂ'],
+    ['Ore funcționare/zi', val(data.ore_functionare)],
+    ['Zile lucrătoare/săpt.', val(data.zile_lucratoare)],
+    ['Tip marfă', val(data.tip_marfa)],
+    ['Greutate medie sarcină (kg)', val(data.greutate_medie)],
+    ['SECȚIUNEA 06 — CONTEXT FINANCIAR'],
+    ['Buget estimativ', val(data.buget)],
+    ['Modalitate achiziție', val(data.modalitate_achizitie)],
+    ['Transport echipament', val(data.transport)],
+    ['Echipament actual de înlocuit', val(data.echipament_actual)],
+    ['Detalii echipament actual', val(data.echipament_actual_detalii)],
+    ['SECȚIUNEA 07 — OBSERVAȚII'],
+    ['Observații', val(data.observatii)],
+  ];
+}
+
+function generatePdf(data){
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ unit: 'pt', format: 'a4' });
+  const marginX = 48;
+  let y = 56;
+  const pageHeight = doc.internal.pageSize.getHeight();
+
+  doc.setFont('courier', 'bold');
+  doc.setFontSize(9);
+  doc.setTextColor(150,110,0);
+  doc.text('FIȘĂ TEHNICĂ · CERERE OFERTĂ STIVUITOR', marginX, y);
+  y += 18;
+  doc.setDrawColor(150,110,0);
+  doc.line(marginX, y, 545, y);
+  y += 22;
+
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(16);
+  doc.setTextColor(20,20,20);
+  doc.text((data.companie || 'Client') + ' — Cerere ofertă echipament', marginX, y);
+  y += 22;
+
+  const lines = toLines(data);
+  lines.forEach(item => {
+    if (y > pageHeight - 60){
+      doc.addPage();
+      y = 56;
+    }
+    if (item.length === 1){
+      y += 8;
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(11);
+      doc.setTextColor(47,74,99);
+      doc.text(item[0], marginX, y);
+      y += 6;
+      doc.setDrawColor(200,196,182);
+      doc.line(marginX, y, 545, y);
+      y += 14;
+    } else {
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(10);
+      doc.setTextColor(60,60,60);
+      doc.text(item[0] + ':', marginX, y);
+      doc.setFont('helvetica', 'normal');
+      doc.setTextColor(20,20,20);
+      const wrapped = doc.splitTextToSize(String(item[1]), 300);
+      doc.text(wrapped, marginX + 190, y);
+      y += Math.max(14, wrapped.length * 12);
+    }
+  });
+
+  doc.setFont('helvetica', 'italic');
+  doc.setFontSize(8);
+  doc.setTextColor(120,120,120);
+  doc.text('Generat automat din formularul de cerere ofertă — ' + new Date().toLocaleString('ro-RO'), marginX, pageHeight - 30);
+
+  return doc;
+}
+
+function readFileAsDataURL(file){
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+function loadImage(src){
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = reject;
+    img.src = src;
+  });
+}
+
+async function addPhotosToPdf(doc, files){
+  const pageWidth = doc.internal.pageSize.getWidth();
+  const pageHeight = doc.internal.pageSize.getHeight();
+  const marginX = 48;
+  const maxW = pageWidth - marginX * 2;
+  const maxH = pageHeight - 110;
+
+  for (let i = 0; i < files.length; i++){
+    const file = files[i];
+    let dataUrl;
+    try{
+      dataUrl = await readFileAsDataURL(file);
+    } catch(e){ continue; }
+
+    let format = 'JPEG';
+    if (file.type && file.type.indexOf('png') !== -1) format = 'PNG';
+
+    let img;
+    try{
+      img = await loadImage(dataUrl);
+    } catch(e){ continue; }
+
+    doc.addPage();
+    doc.setFont('courier', 'bold');
+    doc.setFontSize(9);
+    doc.setTextColor(150,110,0);
+    doc.text('ANEXĂ FOTO ' + (i+1) + ' / ' + files.length, marginX, 50);
+    doc.setDrawColor(150,110,0);
+    doc.line(marginX, 58, pageWidth - marginX, 58);
+
+    let w = img.width;
+    let h = img.height;
+    const ratio = Math.min(maxW / w, maxH / h);
+    w = w * ratio;
+    h = h * ratio;
+    const x = (pageWidth - w) / 2;
+    const y = 78;
+
+    try{
+      doc.addImage(dataUrl, format, x, y, w, h);
+    } catch(e){
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(10);
+      doc.setTextColor(180,30,30);
+      doc.text('(Poza nu a putut fi încărcată în PDF: ' + (file.name || 'fișier') + ')', marginX, y + 20);
+    }
+  }
+}
+
+document.getElementById('btnPdf').addEventListener('click', async () => {
+  const data = collectData();
+  if (!data.companie || !data.persoana || !data.telefon){
+    alert('Te rugăm completează cel puțin: companie, persoană contact și telefon (Secțiunea 01).');
+    document.getElementById('s1').scrollIntoView({behavior:'smooth'});
+    return;
+  }
+  const btn = document.getElementById('btnPdf');
+  const originalLabel = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = 'Se generează...';
+
+  const doc = generatePdf(data);
+  const pozeInput = document.getElementById('pozeInput');
+  if (pozeInput && pozeInput.files && pozeInput.files.length > 0){
+    await addPhotosToPdf(doc, pozeInput.files);
+  }
+
+  const filename = 'Cerere-Oferta-' + (data.companie || 'client').replace(/[^a-z0-9]+/gi,'-') + '.pdf';
+  doc.save(filename);
+
+  btn.disabled = false;
+  btn.textContent = originalLabel;
+  const msg = document.getElementById('statusMsg');
+  msg.classList.add('show');
+  setTimeout(()=>msg.classList.remove('show'), 6000);
+});
+
+document.getElementById('btnWa').addEventListener('click', () => {
+  const data = collectData();
+  if (!data.companie || !data.persoana || !data.telefon){
+    alert('Te rugăm completează cel puțin: companie, persoană contact și telefon (Secțiunea 01).');
+    document.getElementById('s1').scrollIntoView({behavior:'smooth'});
+    return;
+  }
+  const val = v => Array.isArray(v) ? v.join(', ') : (v || '—');
+  const text =
+`Cerere ofertă stivuitor
+Companie: ${val(data.companie)}
+Contact: ${val(data.persoana)} - ${val(data.telefon)}
+Tip echipament: ${val(data.tip_echipament)}
+Domeniu: ${val(data.domeniu_utilizare)}
+Capacitate: ${val(data.capacitate_kg)} kg
+Înălțime ridicare: ${val(data.inaltime_ridicare_cm)} cm
+Lățime culoar: ${val(data.latime_culoar_cm)} cm
+Sursă energie: ${val(data.sursa_energie)}
+Ore funcționare/zi: ${val(data.ore_functionare)}
+Termen achiziție: ${val(data.termen_achizitie)}
+(Am descărcat și PDF-ul complet cu toate detaliile — îl atașez separat.)`;
+  const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
+  window.open(url, '_blank');
+});
+</script>
+
+</body>
+</html>
